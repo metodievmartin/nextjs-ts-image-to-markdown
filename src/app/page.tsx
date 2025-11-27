@@ -68,7 +68,7 @@ export default function ImageToMarkdown() {
           const base64Data = imageData.preview.split(',')[1];
           const mediaType = imageData.file.type;
 
-          // Call our secure backend API route
+          // Call our secure backend API route with streaming
           const response = await fetch('/api/convert', {
             method: 'POST',
             headers: {
@@ -76,29 +76,52 @@ export default function ImageToMarkdown() {
             },
             body: JSON.stringify({
               provider: 'anthropic',
-              model: 'claude-sonnet-4-20250514',
+              model: 'claude-haiku-4-5-20251001',
               image: base64Data,
               mediaType: mediaType,
             }),
           });
 
-          const data = await response.json();
-
-          if (!response.ok || !data.success) {
-            throw new Error(data.error || `Failed to process image ${i + 1}`);
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(
+              errorData.error || `Failed to process image ${i + 1}`
+            );
           }
 
-          if (data.markdown) {
-            if (combinedMarkdown) {
-              combinedMarkdown += '\n\n---\n\n';
+          // Handle streaming response
+          const reader = response.body?.getReader();
+          if (!reader) {
+            throw new Error('No response body reader available');
+          }
+
+          const decoder = new TextDecoder();
+          let imageMarkdown = '';
+
+          // Add page header before streaming starts
+          if (combinedMarkdown) {
+            combinedMarkdown += '\n\n---\n\n';
+          }
+          combinedMarkdown += `<!-- Page ${i + 1}: ${imageData.name} -->\n\n`;
+
+          // Read streaming chunks
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            // Decode chunk - toTextStreamResponse() sends plain text
+            const chunk = decoder.decode(value, { stream: true });
+
+            // Simply append the text chunk (no special parsing needed)
+            if (chunk) {
+              imageMarkdown += chunk;
+              // Update markdown in real-time
+              setMarkdown(combinedMarkdown + imageMarkdown);
             }
-            combinedMarkdown += `<!-- Page ${i + 1}: ${imageData.name} -->\n\n`;
-            combinedMarkdown += data.markdown;
-
-            setMarkdown(combinedMarkdown);
-          } else {
-            throw new Error(`No markdown returned for image ${i + 1}`);
           }
+
+          // Add completed markdown to combined result
+          combinedMarkdown += imageMarkdown;
         } catch (err) {
           const errorMessage =
             err instanceof Error ? err.message : 'Unknown error';
