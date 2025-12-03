@@ -17,14 +17,18 @@ export default function ConversionProgress({
   progress,
   imageCount,
   onConvert,
-  disabled = false
+  disabled = false,
 }: ConversionProgressProps) {
   return (
     <button
       onClick={onConvert}
       disabled={disabled || loading}
-      className="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
-      aria-label={loading ? `Processing image ${progress.current} of ${progress.total}` : `Convert ${imageCount} images to markdown`}
+      className="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer"
+      aria-label={
+        loading
+          ? `Processing image ${progress.current} of ${progress.total}`
+          : `Convert ${imageCount} images to markdown`
+      }
     >
       {loading ? (
         <>

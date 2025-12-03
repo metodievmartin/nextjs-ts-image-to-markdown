@@ -7,6 +7,17 @@ import MarkdownOutput from '@/components/MarkdownOutput';
 import ConversionProgress from '@/components/ConversionProgress';
 import ModelSelector from '@/components/ModelSelector';
 import InfoBox from '@/components/InfoBox';
+import CostTimeSummary from '@/components/CostTimeSummary';
+
+interface UsageData {
+  inputTokens: number;
+  outputTokens: number;
+  inputCost: number;
+  outputCost: number;
+  totalCost: number;
+  formattedCost: string;
+  durationMs: number; // Time taken to process in milliseconds
+}
 
 export default function ImageToMarkdown() {
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -21,6 +32,7 @@ export default function ImageToMarkdown() {
     'claude-haiku-4-5-20251001'
   );
   const [selectedProvider, setSelectedProvider] = useState<string>('anthropic');
+  const [costData, setCostData] = useState<UsageData[]>([]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -50,6 +62,7 @@ export default function ImageToMarkdown() {
         setImages(loadedImages);
         setError('');
         setMarkdown('');
+        setCostData([]);
       });
     }
   };
@@ -64,21 +77,42 @@ export default function ImageToMarkdown() {
 
     // TODO: add a confirmation dialog to informs the user that the current markdown will be lost - action buttons?: copy, download, cancel, continue
 
+    console.log('[Conversion] Starting conversion process', {
+      imageCount: images.length,
+      provider: selectedProvider,
+      model: selectedModel,
+    });
+
     setLoading(true);
     setError('');
     setMarkdown('');
     setProgress({ current: 0, total: images.length });
+    setCostData([]);
 
     let combinedMarkdown = '';
+    const newCostData: UsageData[] = [];
 
     try {
       for (let i = 0; i < images.length; i++) {
         const imageData = images[i];
+        const startTime = performance.now(); // Start timing
+
+        console.log(
+          `[Conversion] Processing image ${i + 1}/${images.length}:`,
+          imageData.name
+        );
         setProgress({ current: i + 1, total: images.length });
 
         try {
           const base64Data = imageData.preview.split(',')[1];
           const mediaType = imageData.file.type;
+
+          console.log(`[Conversion] Preparing request for image ${i + 1}`, {
+            mediaType,
+            base64Length: base64Data.length,
+            provider: selectedProvider,
+            model: selectedModel,
+          });
 
           // Call our secure backend API route with streaming
           const response = await fetch('/api/convert', {
@@ -92,6 +126,12 @@ export default function ImageToMarkdown() {
               image: base64Data,
               mediaType: mediaType,
             }),
+          });
+
+          console.log(`[Conversion] Response received for image ${i + 1}`, {
+            status: response.status,
+            ok: response.ok,
+            headers: Object.fromEntries(response.headers.entries()),
           });
 
           if (!response.ok) {
@@ -109,6 +149,12 @@ export default function ImageToMarkdown() {
 
           const decoder = new TextDecoder();
           let imageMarkdown = '';
+          let usageData: UsageData | null = null;
+          let chunkCount = 0;
+
+          console.log(
+            `[Conversion] Starting to read stream for image ${i + 1}`
+          );
 
           // Add page header before streaming starts
           if (combinedMarkdown) {
@@ -119,13 +165,52 @@ export default function ImageToMarkdown() {
           // Read streaming chunks
           while (true) {
             const { done, value } = await reader.read();
-            if (done) break;
+            if (done) {
+              console.log(`[Conversion] Stream ended for image ${i + 1}`, {
+                totalChunks: chunkCount,
+                markdownLength: imageMarkdown.length,
+              });
+              break;
+            }
+
+            chunkCount++;
 
             // Decode chunk - toTextStreamResponse() sends plain text
             const chunk = decoder.decode(value, { stream: true });
 
-            // Simply append the text chunk (no special parsing needed)
-            if (chunk) {
+            // Check if this chunk contains usage data
+            if (chunk.includes('__USAGE__:')) {
+              console.log(
+                `[Conversion] Usage data detected in chunk ${chunkCount} for image ${i + 1}`
+              );
+              const usageMatch = chunk.match(/__USAGE__:(.+)/);
+              if (usageMatch) {
+                try {
+                  usageData = JSON.parse(usageMatch[1].trim());
+                  console.log(
+                    `[Conversion] Parsed usage data for image ${i + 1}:`,
+                    usageData
+                  );
+                } catch (e) {
+                  console.error('[Conversion] Failed to parse usage data:', e);
+                }
+                // Remove the usage marker from the markdown
+                const contentBeforeUsage = chunk.split('__USAGE__:')[0];
+                if (contentBeforeUsage) {
+                  imageMarkdown += contentBeforeUsage;
+                  setMarkdown(combinedMarkdown + imageMarkdown);
+                }
+              }
+            } else if (chunk) {
+              if (chunkCount % 10 === 0) {
+                console.log(
+                  `[Conversion] Chunk ${chunkCount} received for image ${i + 1}`,
+                  {
+                    chunkLength: chunk.length,
+                    totalMarkdownLength: imageMarkdown.length,
+                  }
+                );
+              }
               imageMarkdown += chunk;
               // Update markdown in real-time
               setMarkdown(combinedMarkdown + imageMarkdown);
@@ -134,21 +219,61 @@ export default function ImageToMarkdown() {
 
           // Add completed markdown to combined result
           combinedMarkdown += imageMarkdown;
+
+          // Calculate duration
+          const endTime = performance.now();
+          const durationMs = endTime - startTime;
+
+          console.log(`[Conversion] Completed image ${i + 1}`, {
+            markdownLength: imageMarkdown.length,
+            hasUsageData: !!usageData,
+            durationMs: durationMs.toFixed(2),
+            durationSec: (durationMs / 1000).toFixed(2),
+          });
+
+          // Store usage data if available
+          if (usageData) {
+            // Add duration to usage data
+            const usageWithDuration = {
+              ...usageData,
+              durationMs,
+            };
+            newCostData.push(usageWithDuration);
+            setCostData([...newCostData]);
+            console.log(`[Conversion] Cost data updated`, {
+              imageIndex: i + 1,
+              totalCostEntries: newCostData.length,
+              duration: `${(durationMs / 1000).toFixed(2)}s`,
+            });
+          } else {
+            console.warn(
+              `[Conversion] No usage data received for image ${i + 1}`
+            );
+          }
         } catch (err) {
           const errorMessage =
             err instanceof Error ? err.message : 'Unknown error';
+          console.error(`[Conversion] Error processing image ${i + 1}:`, err);
           setError(
             `Error processing image ${i + 1} (${imageData.name}): ${errorMessage}`
           );
           break;
         }
       }
+
+      console.log('[Conversion] All images processed', {
+        totalImages: images.length,
+        successfulConversions: newCostData.length,
+        totalMarkdownLength: combinedMarkdown.length,
+      });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      console.error('[Conversion] Fatal error:', err);
       setError(`Error: ${errorMessage}`);
     } finally {
       setLoading(false);
       setProgress({ current: 0, total: 0 });
+      console.log('[Conversion] Conversion process finished');
     }
   };
 
@@ -239,6 +364,7 @@ export default function ImageToMarkdown() {
 
           <InfoBox />
         </div>
+
         <div className="mt-4">
           <MarkdownOutput
             markdown={markdown}
@@ -246,6 +372,8 @@ export default function ImageToMarkdown() {
             onDownload={downloadMarkdown}
           />
         </div>
+
+        <CostTimeSummary costData={costData} isLoading={loading} />
       </div>
     </div>
   );
