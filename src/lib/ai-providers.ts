@@ -1,6 +1,6 @@
 import { anthropic } from '@ai-sdk/anthropic';
+import { openai } from '@ai-sdk/openai';
 // Future providers can be imported here:
-// import { openai } from '@ai-sdk/openai';
 // import { google } from '@ai-sdk/google';
 
 /**
@@ -9,7 +9,7 @@ import { anthropic } from '@ai-sdk/anthropic';
  */
 export const AI_PROVIDERS = {
   anthropic: anthropic,
-  // openai: openai,
+  openai: openai,
   // gemini: google,
 } as const;
 

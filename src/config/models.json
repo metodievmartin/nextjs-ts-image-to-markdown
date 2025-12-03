@@ -31,6 +31,29 @@
           }
         }
       ]
+    },
+    "openai": {
+      "apiKeyEnvVar": "OPENAI_API_KEY",
+      "models": [
+        {
+          "id": "gpt-5-nano",
+          "displayName": "GPT-5 Nano",
+          "category": "Ultra Fast & Economical",
+          "costPer1kTokens": {
+            "input": 0.00005,
+            "output": 0.0004
+          }
+        },
+        {
+          "id": "gpt-5-mini",
+          "displayName": "GPT-5 Mini",
+          "category": "Fast & Balanced",
+          "costPer1kTokens": {
+            "input": 0.00025,
+            "output": 0.002
+          }
+        }
+      ]
     }
   }
 }
