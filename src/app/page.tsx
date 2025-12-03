@@ -5,6 +5,7 @@ import type { UploadedImage, ProgressState } from '@/types/conversion';
 import ImageUploader from '@/components/ImageUploader';
 import MarkdownOutput from '@/components/MarkdownOutput';
 import ConversionProgress from '@/components/ConversionProgress';
+import ModelSelector from '@/components/ModelSelector';
 import InfoBox from '@/components/InfoBox';
 
 export default function ImageToMarkdown() {
@@ -16,6 +17,10 @@ export default function ImageToMarkdown() {
     current: 0,
     total: 0,
   });
+  const [selectedModel, setSelectedModel] = useState<string>(
+    'claude-haiku-4-5-20251001'
+  );
+  const [selectedProvider, setSelectedProvider] = useState<string>('anthropic');
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -49,8 +54,15 @@ export default function ImageToMarkdown() {
     }
   };
 
+  const handleModelChange = (modelId: string, provider: string) => {
+    setSelectedModel(modelId);
+    setSelectedProvider(provider);
+  };
+
   const convertToMarkdown = async () => {
     if (images.length === 0) return;
+
+    // TODO: add a confirmation dialog to informs the user that the current markdown will be lost - action buttons?: copy, download, cancel, continue
 
     setLoading(true);
     setError('');
@@ -75,8 +87,8 @@ export default function ImageToMarkdown() {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              provider: 'anthropic',
-              model: 'claude-haiku-4-5-20251001',
+              provider: selectedProvider,
+              model: selectedModel,
               image: base64Data,
               mediaType: mediaType,
             }),
@@ -160,6 +172,12 @@ export default function ImageToMarkdown() {
     setImages(images.filter((_, i) => i !== index));
   };
 
+  const removeAllImages = () => {
+    setImages([]);
+    setError('');
+    setProgress({ current: 0, total: 0 });
+  };
+
   const moveImage = (index: number, direction: 'up' | 'down') => {
     const newImages = [...images];
     const newIndex = direction === 'up' ? index - 1 : index + 1;
@@ -184,13 +202,22 @@ export default function ImageToMarkdown() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <div>
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="md:col-span-2">
+            <div className="mb-4">
+              <ModelSelector
+                selectedModel={selectedModel}
+                onModelChange={handleModelChange}
+                disabled={loading}
+              />
+            </div>
+
             <ImageUploader
               images={images}
               onImageUpload={handleImageUpload}
               onRemoveImage={removeImage}
               onMoveImage={moveImage}
+              onClearAllImage={removeAllImages}
             />
 
             <div className="mt-4">
@@ -210,14 +237,15 @@ export default function ImageToMarkdown() {
             )}
           </div>
 
+          <InfoBox />
+        </div>
+        <div className="mt-4">
           <MarkdownOutput
             markdown={markdown}
             onCopy={copyToClipboard}
             onDownload={downloadMarkdown}
           />
         </div>
-
-        <InfoBox />
       </div>
     </div>
   );

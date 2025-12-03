@@ -26,3 +26,13 @@ export interface UploadedImage {
   preview: string; // data URL
   name: string;
 }
+
+export interface ModelOption {
+  id: string;
+  displayName: string;
+  category: string;
+  costPer1kTokens: {
+    input: number;
+    output: number;
+  };
+}

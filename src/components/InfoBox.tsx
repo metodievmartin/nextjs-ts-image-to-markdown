@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function InfoBox() {
   return (
-    <div className="mt-6 bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white rounded-lg shadow-lg p-6">
       <h3 className="text-lg font-semibold mb-3">Tips for Best Results</h3>
       <ul className="space-y-2 text-gray-700">
         <li className="flex items-start gap-2">

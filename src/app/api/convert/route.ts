@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { streamText } from 'ai';
 import { getAIModel } from '@/lib/ai-providers';
+import { SYSTEM_PROMPT } from '@/config/constants';
 
 interface ConvertRequest {
   provider: string;
@@ -15,7 +16,8 @@ export async function POST(request: NextRequest) {
     const { provider, model, image, mediaType } = body;
 
     // Get system prompt from config
-    const systemPrompt = require('@/config/models.json').systemPrompt;
+    // const systemPrompt = require('@/config/models.json').systemPrompt;
+    const systemPrompt = SYSTEM_PROMPT;
 
     // Get AI model instance from registry
     const aiModel = getAIModel(provider, model);
