@@ -1,39 +1,56 @@
-import { anthropic } from '@ai-sdk/anthropic';
-import { openai } from '@ai-sdk/openai';
-// Future providers can be imported here:
-// import { google } from '@ai-sdk/google';
+import { createAnthropic } from '@ai-sdk/anthropic';
+import { createOpenAI } from '@ai-sdk/openai';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { getProviderConfig } from '@/lib/config';
 
 /**
- * Registry of AI providers
- * Add new providers here when needed
+ * Registry of provider creation functions
+ * Maps provider names to their create functions
  */
-export const AI_PROVIDERS = {
-  anthropic: anthropic,
-  openai: openai,
-  // gemini: google,
+const PROVIDER_CREATORS = {
+  anthropic: createAnthropic,
+  openai: createOpenAI,
+  google: createGoogleGenerativeAI,
 } as const;
 
 /**
  * Type-safe provider names
  */
-export type ProviderName = keyof typeof AI_PROVIDERS;
+export type ProviderName = keyof typeof PROVIDER_CREATORS;
 
 /**
  * Get AI model instance for the specified provider
+ * Automatically reads API key from environment variable specified in config
  */
 export function getAIModel(provider: string, model: string) {
-  const providerFn = AI_PROVIDERS[provider as ProviderName];
+  const createProvider = PROVIDER_CREATORS[provider as ProviderName];
 
-  if (!providerFn) {
-    throw new Error(`Unknown provider: ${provider}. Available providers: ${Object.keys(AI_PROVIDERS).join(', ')}`);
+  if (!createProvider) {
+    throw new Error(
+      `Unknown provider: ${provider}. Available providers: ${Object.keys(PROVIDER_CREATORS).join(', ')}`
+    );
   }
 
-  return providerFn(model);
+  // Get provider config to find the correct API key environment variable
+  const config = getProviderConfig(provider);
+  const apiKey = process.env[config.apiKeyEnvVar];
+
+  if (!apiKey) {
+    throw new Error(
+      `Missing API key: ${config.apiKeyEnvVar} environment variable is not set for provider '${provider}'`
+    );
+  }
+
+  // Create provider instance with explicit API key
+  const providerInstance = createProvider({ apiKey });
+
+  // Return the model instance
+  return providerInstance(model);
 }
 
 /**
  * Get list of available provider names
  */
 export function getAvailableProviders(): string[] {
-  return Object.keys(AI_PROVIDERS);
+  return Object.keys(PROVIDER_CREATORS);
 }
