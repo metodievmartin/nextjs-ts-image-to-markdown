@@ -81,6 +81,29 @@
           }
         }
       ]
+    },
+    "togetherai": {
+      "apiKeyEnvVar": "TOGETHER_AI_API_KEY",
+      "models": [
+        {
+          "id": "meta-llama/Llama-3.2-11B-Vision-Instruct-Turbo",
+          "displayName": "Llama 3.2 Vision 11B",
+          "category": "Open Source - Economical",
+          "costPer1kTokens": {
+            "input": 0.00018,
+            "output": 0.00018
+          }
+        },
+        {
+          "id": "meta-llama/Llama-3.2-90B-Vision-Instruct-Turbo",
+          "displayName": "Llama 3.2 Vision 90B",
+          "category": "Open Source - Premium",
+          "costPer1kTokens": {
+            "input": 0.0012,
+            "output": 0.0012
+          }
+        }
+      ]
     }
   }
 }

@@ -1,6 +1,7 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { createTogetherAI } from '@ai-sdk/togetherai';
 import { getProviderConfig } from '@/lib/config';
 
 /**
@@ -11,6 +12,7 @@ const PROVIDER_CREATORS = {
   anthropic: createAnthropic,
   openai: createOpenAI,
   google: createGoogleGenerativeAI,
+  togetherai: createTogetherAI,
 } as const;
 
 /**
