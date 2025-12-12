@@ -1,4 +1,8 @@
 {
+  "defaultModel": {
+    "provider": "anthropic",
+    "model": "claude-haiku-4-5-20251001"
+  },
   "providers": {
     "anthropic": {
       "apiKeyEnvVar": "ANTHROPIC_API_KEY",

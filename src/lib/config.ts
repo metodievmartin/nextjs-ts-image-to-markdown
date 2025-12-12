@@ -28,3 +28,21 @@ export function getProviderConfig(providerName: string): { apiKeyEnvVar: string 
     apiKeyEnvVar: config.apiKeyEnvVar,
   };
 }
+
+/**
+ * Get the default model configuration
+ * Returns explicit defaultModel from config, or falls back to first model of first provider
+ */
+export function getDefaultModel(): { provider: string; model: string } {
+  // Check for explicit default in config
+  if (modelsConfig.defaultModel) {
+    return modelsConfig.defaultModel;
+  }
+
+  // Fallback: first model of first provider
+  const [firstProvider, firstData] = Object.entries(modelsConfig.providers)[0] as [string, { models: ModelOption[] }];
+  return {
+    provider: firstProvider,
+    model: firstData.models[0].id,
+  };
+}

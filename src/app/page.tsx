@@ -8,6 +8,10 @@ import ConversionProgress from '@/components/ConversionProgress';
 import ModelSelector from '@/components/ModelSelector';
 import InfoBox from '@/components/InfoBox';
 import CostTimeSummary from '@/components/CostTimeSummary';
+import { getDefaultModel } from '@/lib/config';
+
+// Get default model once at module level
+const defaultModel = getDefaultModel();
 
 interface UsageData {
   inputTokens: number;
@@ -29,9 +33,11 @@ export default function ImageToMarkdown() {
     total: 0,
   });
   const [selectedModel, setSelectedModel] = useState<string>(
-    'claude-haiku-4-5-20251001'
+    defaultModel.model
   );
-  const [selectedProvider, setSelectedProvider] = useState<string>('anthropic');
+  const [selectedProvider, setSelectedProvider] = useState<string>(
+    defaultModel.provider
+  );
   const [costData, setCostData] = useState<UsageData[]>([]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
