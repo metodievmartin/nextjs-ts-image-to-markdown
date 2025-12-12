@@ -44,10 +44,10 @@ export default function ModelSelector({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
       <label
         htmlFor="model-selector"
-        className="block text-lg font-semibold mb-3 text-gray-800"
+        className="block text-lg font-semibold mb-3 text-gray-800 dark:text-gray-100"
       >
         Select AI Model
       </label>
@@ -57,7 +57,7 @@ export default function ModelSelector({
         value={selectedModel}
         onChange={handleChange}
         disabled={disabled}
-        className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+        className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-3 text-sm dark:text-gray-200 focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:outline-none disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
         aria-label="Select AI model for conversion"
       >
         {allModels.map(({ provider, models }) => (
@@ -74,7 +74,7 @@ export default function ModelSelector({
       </select>
 
       {!disabled && (
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
           Pricing shown as input / output cost per 1,000 tokens
         </p>
       )}

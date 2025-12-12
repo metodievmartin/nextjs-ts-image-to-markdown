@@ -92,7 +92,7 @@ export default function CostTimeSummary({
   const displayDuration = isLoading ? liveTimer : totalDuration;
 
   return (
-    <div className="mt-4 bg-white rounded-lg shadow-lg p-4">
+    <div className="mt-4 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
         className="w-full flex items-center justify-between mb-3 rounded-t-lg transition-colors cursor-pointer group"
@@ -100,17 +100,17 @@ export default function CostTimeSummary({
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-semibold">Cost & Time Summary</h3>
           {isExpanded ? (
-            <ChevronUp className="w-5 h-5 text-gray-500 group-hover:text-gray-700 transition-colors" />
+            <ChevronUp className="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors" />
           ) : (
-            <ChevronDown className="w-5 h-5 text-gray-500 group-hover:text-gray-700 transition-colors" />
+            <ChevronDown className="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors" />
           )}
           {hasData && (
-            <span className="text-xs text-gray-500 font-normal">
+            <span className="text-xs text-gray-500 dark:text-gray-400 font-normal">
               ({costData.length} {costData.length === 1 ? 'image' : 'images'})
             </span>
           )}
         </div>
-        <div className="flex items-center justify-between gap-8 text-xs font-medium text-gray-500 uppercase tracking-wide">
+        <div className="flex items-center justify-between gap-8 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
           <div className="flex items-center gap-1.5">
             <Clock className="w-3 h-3" />
             <span>Duration</span>
@@ -138,26 +138,26 @@ export default function CostTimeSummary({
                   <div
                     key={index}
                     className={`flex items-center justify-between text-sm pb-2 ${
-                      index < costData.length - 1 ? 'border-b' : ''
+                      index < costData.length - 1 ? 'border-b dark:border-gray-700' : ''
                     }`}
                   >
-                    <span className="text-gray-600 w-20">
+                    <span className="text-gray-600 dark:text-gray-400 w-20">
                       Image {index + 1}
                     </span>
                     <div className="flex-1 flex items-center justify-end gap-3">
-                      <div className="flex items-center gap-1.5 bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">
+                      <div className="flex items-center gap-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-full">
                         <Clock className="w-3.5 h-3.5" />
                         <span className="text-xs font-medium">
                           {formatDuration(cost.durationMs)}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full">
+                      <div className="flex items-center gap-1.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-2.5 py-1 rounded-full">
                         <ArrowDownUp className="w-3.5 h-3.5" />
                         <span className="text-xs font-medium">
                           {cost.inputTokens} / {cost.outputTokens}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 bg-green-50 text-green-700 px-2.5 py-1 rounded-full">
+                      <div className="flex items-center gap-1.5 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-2.5 py-1 rounded-full">
                         <Coins className="w-3.5 h-3.5" />
                         <span className="text-xs font-medium font-mono">
                           ${cost.formattedCost}
@@ -168,8 +168,8 @@ export default function CostTimeSummary({
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-between pt-3 mt-1 border-t-2 border-gray-300 bg-gradient-to-r from-gray-50 to-white -mx-4 px-4 py-3 rounded-b-lg">
-              <span className="text-base font-bold text-gray-800 w-20">
+            <div className="flex items-center justify-between pt-3 mt-1 border-t-2 border-gray-300 dark:border-gray-600 bg-gradient-to-r from-gray-50 to-white dark:from-gray-700 dark:to-gray-800 -mx-4 px-4 py-3 rounded-b-lg">
+              <span className="text-base font-bold text-gray-800 dark:text-gray-100 w-20">
                 Total
               </span>
               <div className="flex-1 flex items-center justify-end gap-3">
@@ -177,7 +177,7 @@ export default function CostTimeSummary({
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full shadow-sm ${
                     isLoading
                       ? 'bg-blue-500 text-white animate-pulse'
-                      : 'bg-blue-200 text-gray-800'
+                      : 'bg-blue-200 dark:bg-blue-800 text-gray-800 dark:text-blue-100'
                   }`}
                 >
                   <Clock className="w-4 h-4" />
@@ -185,13 +185,13 @@ export default function CostTimeSummary({
                     {formatDuration(displayDuration)}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-purple-200 text-gray-800 px-3 py-1.5 rounded-full shadow-sm">
+                <div className="flex items-center gap-1.5 bg-purple-200 dark:bg-purple-800 text-gray-800 dark:text-purple-100 px-3 py-1.5 rounded-full shadow-sm">
                   <ArrowDownUp className="w-4 h-4" />
                   <span className="text-sm font-semibold">
                     {totalInputTokens} / {totalOutputTokens}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-green-200 text-gray-800 px-3 py-1.5 rounded-full shadow-sm">
+                <div className="flex items-center gap-1.5 bg-green-200 dark:bg-green-800 text-gray-800 dark:text-green-100 px-3 py-1.5 rounded-full shadow-sm">
                   <Coins className="w-4 h-4" />
                   <span className="text-sm font-semibold font-mono">
                     ${totalCost.toFixed(6)}
@@ -201,8 +201,8 @@ export default function CostTimeSummary({
             </div>
           </>
         ) : (
-          <div className="flex items-center justify-between pt-3 mt-1 border-t-2 border-gray-300 bg-gradient-to-r from-gray-50 to-white -mx-4 px-4 py-3 rounded-b-lg">
-            <span className="text-base font-bold text-gray-800 w-20">
+          <div className="flex items-center justify-between pt-3 mt-1 border-t-2 border-gray-300 dark:border-gray-600 bg-gradient-to-r from-gray-50 to-white dark:from-gray-700 dark:to-gray-800 -mx-4 px-4 py-3 rounded-b-lg">
+            <span className="text-base font-bold text-gray-800 dark:text-gray-100 w-20">
               Total
             </span>
             <div className="flex-1 flex items-center justify-end gap-3">
@@ -210,7 +210,7 @@ export default function CostTimeSummary({
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full shadow-sm transition-colors ${
                   isLoading
                     ? 'bg-blue-500 text-white animate-pulse'
-                    : 'bg-gray-200 text-gray-500'
+                    : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
                 }`}
               >
                 <Clock className="w-4 h-4" />
@@ -218,11 +218,11 @@ export default function CostTimeSummary({
                   {formatDuration(displayDuration)}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 bg-gray-200 text-gray-500 px-3 py-1.5 rounded-full shadow-sm">
+              <div className="flex items-center gap-1.5 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-3 py-1.5 rounded-full shadow-sm">
                 <ArrowDownUp className="w-4 h-4" />
                 <span className="text-sm font-semibold">0 / 0</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-gray-200 text-gray-500 px-3 py-1.5 rounded-full shadow-sm">
+              <div className="flex items-center gap-1.5 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-3 py-1.5 rounded-full shadow-sm">
                 <Coins className="w-4 h-4" />
                 <span className="text-sm font-semibold font-mono">
                   $0.000000

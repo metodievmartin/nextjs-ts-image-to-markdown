@@ -23,7 +23,7 @@ export default function ConversionProgress({
     <button
       onClick={onConvert}
       disabled={disabled || loading}
-      className="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer"
+      className="w-full bg-indigo-600 dark:bg-indigo-500 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 dark:hover:bg-indigo-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer"
       aria-label={
         loading
           ? `Processing image ${progress.current} of ${progress.total}`
